@@ -20,11 +20,13 @@ export class WeatherService {
   /**
    * Get current weather for a location by coordinates
    */
-  async getCurrentWeather(lat: number, lon: number): Promise<WeatherData> {
+  async getCurrentWeather(lat: number, lon: number, units?: 'standard' | 'metric' | 'imperial'): Promise<WeatherData> {
+    const unitsToUse = units || this.config.units;
+    
     const response = await fetchCurrentWeather(
       lat, 
       lon, 
-      this.config.units, 
+      unitsToUse, 
       this.config.lang
     );
 
@@ -38,11 +40,13 @@ export class WeatherService {
   /**
    * Get 5-day forecast for a location by coordinates
    */
-  async getForecast(lat: number, lon: number): Promise<ForecastData> {
+  async getForecast(lat: number, lon: number, units?: 'standard' | 'metric' | 'imperial'): Promise<ForecastData> {
+    const unitsToUse = units || this.config.units;
+    
     const response = await fetchForecast(
       lat, 
       lon, 
-      this.config.units, 
+      unitsToUse, 
       this.config.lang
     );
 
@@ -56,13 +60,15 @@ export class WeatherService {
   /**
    * Get both current weather and forecast for a location
    */
-  async getWeatherData(lat: number, lon: number): Promise<{
+  async getWeatherData(lat: number, lon: number, units?: 'standard' | 'metric' | 'imperial'): Promise<{
     current: WeatherData;
     forecast: ForecastData;
   }> {
+    const unitsToUse = units || this.config.units;
+    
     const [currentResponse, forecastResponse] = await Promise.all([
-      this.getCurrentWeather(lat, lon),
-      this.getForecast(lat, lon),
+      this.getCurrentWeather(lat, lon, unitsToUse),
+      this.getForecast(lat, lon, unitsToUse),
     ]);
 
     return {

@@ -36,7 +36,7 @@ export function CurrentWeatherCard({ weather, unit, className }: CurrentWeatherC
             />
             <div>
               <div className="text-3xl font-bold">
-                {formatTemperature(weather.main.temp, unit)}
+                {formatTemperature(weather.main.temp, unit, false)}
               </div>
               <div className="text-muted-foreground capitalize">
                 {weather.weather[0].description}
@@ -49,7 +49,7 @@ export function CurrentWeatherCard({ weather, unit, className }: CurrentWeatherC
             <div className="flex justify-between">
               <span className="text-muted-foreground">Feels like:</span>
               <span className="font-medium">
-                {formatTemperature(weather.main.feels_like, unit)}
+                {formatTemperature(weather.main.feels_like, unit, false)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -77,7 +77,7 @@ export function CurrentWeatherCard({ weather, unit, className }: CurrentWeatherC
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Temperature Range:</span>
                 <span className="font-medium">
-                  {formatTemperature(weather.main.temp_min, unit)} - {formatTemperature(weather.main.temp_max, unit)}
+                  {formatTemperature(weather.main.temp_min, unit, false)} - {formatTemperature(weather.main.temp_max, unit, false)}
                 </span>
               </div>
             )}
