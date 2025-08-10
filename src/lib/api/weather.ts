@@ -13,10 +13,12 @@ const handleApiResponse = async <T>(response: Response): Promise<T> => {
 
 export const fetchCurrentWeather = async (
   lat: number,
-  lon: number
+  lon: number,
+  units: 'standard' | 'metric' | 'imperial' = 'metric',
+  lang: string = 'en'
 ): Promise<WeatherApiResponse> => {
   try {
-    const url = `${API_CONFIG.WEATHER.BASE_URL}${API_CONFIG.WEATHER.ENDPOINTS.CURRENT}?lat=${lat}&lon=${lon}&appid=${env.NEXT_PUBLIC_OPENWEATHER_API_KEY}`;
+    const url = `${API_CONFIG.WEATHER.BASE_URL}${API_CONFIG.WEATHER.ENDPOINTS.CURRENT}?lat=${lat}&lon=${lon}&units=${units}&lang=${lang}&appid=${env.NEXT_PUBLIC_OPENWEATHER_API_KEY}`;
     
     const response = await fetch(url);
     const data = await handleApiResponse<WeatherData>(response);
@@ -37,10 +39,12 @@ export const fetchCurrentWeather = async (
 
 export const fetchForecast = async (
   lat: number,
-  lon: number
+  lon: number,
+  units: 'standard' | 'metric' | 'imperial' = 'metric',
+  lang: string = 'en'
 ): Promise<ForecastApiResponse> => {
   try {
-    const url = `${API_CONFIG.WEATHER.BASE_URL}${API_CONFIG.WEATHER.ENDPOINTS.FORECAST}?lat=${lat}&lon=${lon}&appid=${env.NEXT_PUBLIC_OPENWEATHER_API_KEY}`;
+    const url = `${API_CONFIG.WEATHER.BASE_URL}${API_CONFIG.WEATHER.ENDPOINTS.FORECAST}?lat=${lat}&lon=${lon}&units=${units}&lang=${lang}&appid=${env.NEXT_PUBLIC_OPENWEATHER_API_KEY}`;
     
     const response = await fetch(url);
     const data = await handleApiResponse<ForecastData>(response);

@@ -11,6 +11,7 @@ export const useWeather = () => {
     currentLocation,
     isLoading,
     error,
+    unit,
     setCurrentWeather,
     setForecast,
     setLoading,
@@ -22,9 +23,12 @@ export const useWeather = () => {
     setError(null);
 
     try {
+      // Convert unit to API format
+      const units = unit === 'C' ? 'metric' : 'imperial';
+      
       const [weatherResponse, forecastResponse] = await Promise.all([
-        fetchCurrentWeather(lat, lon),
-        fetchForecast(lat, lon),
+        fetchCurrentWeather(lat, lon, units),
+        fetchForecast(lat, lon, units),
       ]);
 
       if (weatherResponse.error) {

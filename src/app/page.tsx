@@ -1,15 +1,19 @@
 'use client';
 
 import { Suspense } from 'react';
-import { Search, MapPin } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWeatherStore } from '@/lib/store/weather-store';
 import { formatDate } from '@/lib/utils/format-date';
 import { formatTemperature as formatTemp } from '@/lib/utils/format-temperature';
-import { getWindDirectionArrow } from '@/lib/utils/wind-direction';
 import { API_CONFIG } from '@/config/api';
 import { ForecastData } from '@/types/weather';
+import { Layout, Section } from '@/components/layout';
+import { 
+  CurrentWeatherCard, 
+  WeatherLoadingSpinner, 
+  WeatherErrorMessage,
+  WeatherIcon 
+} from '@/components/weather';
 
 interface ForecastItem {
   dt: number;
@@ -51,130 +55,70 @@ export default function HomePage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading weather data...</p>
-        </div>
-      </div>
+      <Layout>
+        <Section className="flex items-center justify-center min-h-[60vh]">
+          <WeatherLoadingSpinner size="lg" />
+        </Section>
+      </Layout>
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Card className="w-full max-w-md">
-          <CardContent className="text-center p-6">
-            <p className="text-destructive mb-4">{error}</p>
-            <Button onClick={() => window.location.reload()}>
-              Try Again
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Layout>
+        <Section className="flex items-center justify-center min-h-[60vh]">
+          <WeatherErrorMessage 
+            message={error} 
+            onRetry={() => window.location.reload()}
+          />
+        </Section>
+      </Layout>
     );
   }
 
   if (!currentWeather) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Card className="w-full max-w-md">
-          <CardContent className="text-center p-6">
+      <Layout>
+        <Section className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
             <p className="text-muted-foreground mb-4">No weather data available</p>
-            <Button asChild>
-              <a href="/search">Search for a location</a>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+            <a 
+              href="/search"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+            >
+              Search for a location
+            </a>
+          </div>
+        </Section>
+      </Layout>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-2xl font-bold">
-            {currentLocation.name}, {currentLocation.country}
-          </h1>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <a href="/search">
-            <Search className="h-4 w-4 mr-2" />
-            Search
-          </a>
-        </Button>
-      </div>
+    <Layout>
+      <Section spacing="lg">
+        {/* Current Weather */}
+        <CurrentWeatherCard 
+          weather={currentWeather} 
+          unit={unit} 
+          className="mb-8"
+        />
 
-      {/* Current Weather */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>Current Weather</span>
-            <span className="text-sm text-muted-foreground">
-              {formatDate(currentWeather.dt, 'EEEE, MMM dd, yyyy')}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex items-center gap-4">
-              <img
-                src={`${API_CONFIG.ICONS.BASE_URL}/${currentWeather.weather[0].icon}${API_CONFIG.ICONS.SUFFIX}`}
-                alt={currentWeather.weather[0].description}
-                className="w-16 h-16"
-              />
-              <div>
-                <div className="text-3xl font-bold">
-                  {formatTemp(currentWeather.main.temp, unit)}
-                </div>
-                <div className="text-muted-foreground capitalize">
-                  {currentWeather.weather[0].description}
-                </div>
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Feels like:</span>
-                <span>{formatTemp(currentWeather.main.feels_like, unit)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Humidity:</span>
-                <span>{currentWeather.main.humidity}%</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Wind:</span>
-                <span className="flex items-center gap-1">
-                  {getWindDirectionArrow(currentWeather.wind.deg)}
-                  {currentWeather.wind.speed} m/s
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Visibility:</span>
-                <span>{(currentWeather.visibility / 1000).toFixed(1)} km</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Forecast */}
-      {forecast && (
-        <Card>
-          <CardHeader>
-            <CardTitle>5-Day Forecast</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Suspense fallback={<div>Loading forecast...</div>}>
-              <ForecastList forecast={forecast} unit={unit} />
-            </Suspense>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+        {/* Forecast */}
+        {forecast && (
+          <Card>
+            <CardHeader>
+              <CardTitle>5-Day Forecast</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Suspense fallback={<div>Loading forecast...</div>}>
+                <ForecastList forecast={forecast} unit={unit} />
+              </Suspense>
+            </CardContent>
+          </Card>
+        )}
+      </Section>
+    </Layout>
   );
 }
 
@@ -202,10 +146,11 @@ function ForecastList({ forecast, unit }: { forecast: ForecastData; unit: 'C' | 
                 <div className="text-sm text-muted-foreground">
                   {formatDate(item.dt, 'HH:mm')}
                 </div>
-                <img
-                  src={`${API_CONFIG.ICONS.BASE_URL}/${item.weather[0].icon}${API_CONFIG.ICONS.SUFFIX}`}
+                <WeatherIcon
+                  icon={item.weather[0].icon}
+                  size={32}
                   alt={item.weather[0].description}
-                  className="w-8 h-8 mx-auto my-2"
+                  className="mx-auto my-2"
                 />
                 <div className="text-sm font-medium">
                   {formatTemp(item.main.temp, unit)}

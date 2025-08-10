@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Search, MapPin, Trash2, ArrowLeft } from 'lucide-react';
+import { Search, MapPin, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Layout, Section } from '@/components/layout';
+import { WeatherLoadingSpinner, WeatherErrorMessage } from '@/components/weather';
 import { useSearchStore } from '@/lib/store/search-store';
 import { useWeatherStore } from '@/lib/store/weather-store';
 import { useDebounce } from '@/lib/hooks/use-debounce';
@@ -134,17 +135,8 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
-        <Button asChild variant="outline" size="sm">
-          <Link href="/">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-bold">Search Location</h1>
-      </div>
+    <Layout headerProps={{ showBackButton: true, title: 'Search Location' }}>
+      <Section spacing="lg">
 
       {/* Search Form */}
       <Card className="mb-8">
@@ -249,12 +241,10 @@ export default function SearchPage() {
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-8">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
+          <WeatherLoadingSpinner size="md" message="Loading..." />
         </div>
       )}
-    </div>
+      </Section>
+    </Layout>
   );
 } 
