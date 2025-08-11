@@ -1,6 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Layout, Section } from '@/components/layout';
+import { generateMetadata as createMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = createMetadata({
+  title: "Page Not Found - 404 Error",
+  description: "The page you're looking for doesn't exist. Return to the Weather App homepage to check current weather conditions and forecasts.",
+  url: "/404",
+  noindex: true,
+});
 
 export default function NotFound() {
   return (
