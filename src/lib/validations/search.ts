@@ -4,7 +4,7 @@ export const searchQuerySchema = z.object({
   query: z.string()
     .min(2, 'Search query must be at least 2 characters')
     .max(100, 'Search query must be less than 100 characters')
-    .regex(/^[a-zA-Z\s,]+$/, 'Search query can only contain letters, spaces, and commas'),
+    .regex(/^[a-zA-ZÀ-ÿ\s,.-]+$/, 'Search query can only contain letters, spaces, commas, dots, and hyphens'),
 });
 
 export const locationSchema = z.object({
